@@ -6,7 +6,7 @@ import os
 from dotenv import load_dotenv
 from Clases.DB import iniciar_banco
 
-load_dotenv()
+load_dotenv('oopa.env')
 
 TOKEN = os.getenv('TOKEN')
 BOT = os.getenv('BOT')
@@ -15,8 +15,11 @@ BOT = os.getenv('BOT')
 class MyBot(commands.Bot):
     def __init__(self):
         intents = discord.Intents.default()
-        intents.members = True  # <--- ESSA LINHA É O COLÍRIO DO BOT
-        intents.message_content = True  # <--- ESSA LINHA É O SEGREDO
+        intents.members = True          # Para o sistema de convites/membros
+        intents.message_content = True  # Para ler os comandos e falar com a IA
+        intents.voice_states = True     # <--- ADICIONE ESTA LINHA PARA A MÚSICA
+        intents.presences = True        # Opcional: Para ver status (online/jogando)
+        
         super().__init__(command_prefix="!", intents=intents)
 
     async def setup_hook(self):
