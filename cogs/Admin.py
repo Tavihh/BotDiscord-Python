@@ -18,6 +18,13 @@ class Admin(commands.Cog):
                 interaction.user.id in sv.adm_list() or 
                 interaction.user.id == int(os.getenv('DONO', 0)))
 
+
+    # @app_commands.command(name='painel', description='Painel ADM')
+    # async def painel(self, interaction: discord.Interaction):
+    #     embed = discord.Embed(title="Painel de Administração", description="Escolha uma ação:", color=0x00ff00)
+        
+    #     await interaction.response.send_message(embed=embed)
+
     @app_commands.command(name='clear', description='Limpa mensagens do Chat')
     @app_commands.describe(quantidade='Quantas mensagens eu devo apagar?')
     async def clear(self, interaction: discord.Interaction, quantidade: int = 10):

@@ -12,16 +12,16 @@ class Emoji(commands.Cog):
 
         self.MAPA_REACOES = {
             ('dinhei', 'dinheiro', 'rico', 'grana', 'pagar'): ['💸','🤑','💵','💰','🪙'],
-            ('bw', 'mine', 'mush', 'jogar', 'lol', 'cs', 'valorant'): ['⚒️','⛏️','🗿', '🎮', '🕹️'],
+            ('bw', 'mine', 'mush', 'joga', 'lol', 'cs', 'valorant', 'bedwars', 'pvp', 'game', 'ps1', 'ps2', 'ps3', 'ps4', 'ps5'): ['🗿', '🎮', '🕹️'],
             ('comida', 'comer', 'fome', 'lanche', 'pizza'): ['🍔','🍕','🍟','🌭','🍿', '😋'],
             ('dormir', 'sono', 'cama', 'fui', 'noite'): ['💤', '😴', '🛌', '🌙'],
             ('pc', 'computador', 'programar', 'codigo', 'erro', 'bug'): ['💻', '⌨️', '🖱️', '⚙️', '🤖', '🐛'],
             ('musica', 'tocar', 'ensaio', 'banda', 'som'): ['🎷', '🎺', '🎶', '🎼', '🎸', '🎹'],
-            ('treinar', 'academia', 'correr', 'calistenia', 'shape'): ['🦾', '🏋️', '🏃', '👟', '🥗', '🔥'],
+            ('treinar', 'academia', 'correr', 'calistenia', 'shape'): ['🦾', '🏋️', '🏃', '👟', '🔥'],
             ('xadrez', 'xeque', 'jogar', 'estudar'): ['♟️', '🏰', '🐴', '👑', '🏁', '🧠'],
             ('lixo', 'ruim', 'bosta', 'noob', 'odeio'): ['💩', '🤡', '🗑️', '👎', '😡', '🤮'],
             ('top', 'massa', 'legal', 'boa', 'venci', 'ganhei'): ['🔥', '✨', '✅', '🤙', '💎', '🎉'],
-            ('exercito', 'quartel', 'soldado', 'serviço', 'marcha', 'militar'): ['🪖', '🫡', '🎖️', '⛺', '💂'],
+            ('exercito', 'exército', 'quartel', 'soldado', 'serviço', 'servico', 'marcha', 'militar'): ['🪖', '🫡', '🎖️', '⛺', '💂'],
         }
 
     def deve_reagir(self, gatilhos, texto):
@@ -39,8 +39,6 @@ class Emoji(commands.Cog):
         if message.guild.id in sv.servers_off() or message.author.id in sv.ignore_list():
             return
 
-        # (Aqui você mantém as suas verificações de ServerConfig/Ignore List)
-
         texto = message.content.lower()
 
         # O Loop deve ficar aqui, no corpo do on_message
@@ -54,10 +52,9 @@ class Emoji(commands.Cog):
                 except discord.HTTPException as e:
                     print(f"❌ Erro ao reagir: {e}")
   
-
         # Reação Especial (Quando citam o nome dele)
         if BOT_NAME in texto:
-            if randint(1, 10) == 1: # 50% de chance de mandar o óculos escuros
+            if randint(1, 10) == 1: # 10% de chance de mandar o óculos escuros
                 await message.add_reaction('😎')
 
 async def setup(bot):

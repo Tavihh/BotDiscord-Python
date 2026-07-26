@@ -4,6 +4,8 @@ from discord.ext import commands
 from random import randint, choice
 from yt_dlp import YoutubeDL
 from Clases.ServerConfig import ServerConfig
+from utils.verificaBot import verificaBot
+import json
 
 import os
 from dotenv import load_dotenv
@@ -41,134 +43,143 @@ class Commands(commands.Cog):
     @app_commands.command(name='abrace', description='Abraçe algúem')
     @app_commands.describe(quem = 'Quem você quer abraçar??')
     async def abrace(self, interaction: discord.Interaction, quem:discord.Member):
-        #Verificando se o bot ta on
-        sv = ServerConfig(self.bot, interaction.guild_id)
-        if interaction.guild.id in sv.servers_off():
-            await interaction.response.send_message('To Off',delete_after=20)
+        # Verifica o status do BOT
+        if not await verificaBot(self.bot, interaction, quem):
             return
-        #Verificando se o usuario deve ser ignorado
-        if interaction.user.id in sv.ignore_list():
-            await interaction.response.send_message('Você está na minha Ignore List, não posso te responder aqui',delete_after=10)
-            return
-        #Verificando se é um bot
-        if quem.bot == True:
-            await interaction.response.send_message('Isso é um Bot',delete_after=10)
-            return
-        # Pegando o arquivo de midia
-        with open(f'midia/abraco-{randint(1,3)}.gif', 'rb') as gif_arquivo:
-            gif = discord.File(gif_arquivo)
-        async def retribuir_abraco(interact:discord.Interaction):
+
+        # Escolhe um GIF aleatório para o Abraco
+        with open('utils/gifs.json', 'r') as f:
+            gifLinks = json.load(f)['abraco']
+        gif = choice(gifLinks)
+
+        # Função para o botão de retribuir
+        async def retribuir(interact:discord.Interaction):
+            # verifica quem clicou no botao
             if interact.user.id != quem.id:
                 await interact.response.send_message('Eii, isso não é para você!',ephemeral=True,delete_after=5)
             else:
-                with open(f'midia/abraco-{randint(1,3)}.gif', 'rb') as gif_arquivo:
-                    gif = discord.File(gif_arquivo)
-                await interact.response.send_message(f'<@{quem.id}> abraçou {interaction.user.mention} Devolta',file=gif,delete_after=18)
+                # escolhe o GIF e monta o embed
+                gif = choice(list(gifLinks))
+                embed = discord.Embed(title=f'{ interact.user.mention} Abracou {quem.mention}', color=0xFF00FF)
+                embed.set_image(url=gif)
+                await interact.response.send_message(embed=embed,delete_after=10)
+
+        # Embed do Abraco
+        embed = discord.Embed(title=f'{interaction.user.mention} Abracou {quem.mention}', color=0xFF00FF)
+        embed.set_image(url=gif)
+
+        # botao de retribuir
         view = discord.ui.View()
-        botao_revanche = discord.ui.Button(label='Retribuir',style=discord.ButtonStyle.red)
-        view.add_item(botao_revanche)
-        botao_revanche.callback = retribuir_abraco
-        # await interaction.channel.send(view=view,delete_after=18)
-        await interaction.response.send_message(f'{interaction.user.mention} abraçou {quem.mention}',file=gif,view=view,delete_after=18)
-    
+        btn = discord.ui.Button(label='Retribuir', style=discord.ButtonStyle.red)
+        view.add_item(btn)
+        btn.callback = retribuir
+
+        # envia o embed com o botão
+        await interaction.response.send_message(embed=embed, view=view, delete_after=10)
+
     @app_commands.command(name='pvp', description='Faça um PVP com alguém')
     @app_commands.describe(quem = 'Contra quem você quer lutar?')
     async def pvp(self, interaction: discord.Interaction, quem:discord.Member):
-        #Verificando se o bot ta on
-        sv = ServerConfig(self.bot,interaction.guild)
-        if interaction.guild.id in sv.servers_off():
-            await interaction.response.send_message('To Off',delete_after=20)
+        # Verifica o status do BOT
+        if not await verificaBot(self.bot, interaction, quem):
             return
-        #Verificando se o usuario deve ser ignorado
-        if interaction.user.id in sv.ignore_list():
-            await interaction.response.send_message('Você está na minha Ignore List, não posso te responder aqui',delete_after=10)
-            return
-        #Verificando se é um bot
-        if quem.bot == True:
-            await interaction.response.send_message('Isso é um Bot',delete_after=10)
-            return
-        # Pegando o arquivo de midia
-        with open(f'midia/luta-{randint(1,7)}.gif', 'rb') as gif_arquivo:
-            gif = discord.File(gif_arquivo)
-        async def revanche_desafiado(interact:discord.Interaction):
-            if interact.user.id != quem.id:
-                await interact.response.send_message('Eii, isso não é para você!',ephemeral=True,delete_after=5)
-            else:
-                with open(f'midia/luta-{randint(1,7)}.gif', 'rb') as gif_arquivo:
-                    gif = discord.File(gif_arquivo)
-                await interact.response.send_message(f'{interaction.user.mention} VS <@{quem.id}>',file=gif,delete_after=18)
-                #Sorteia o Ganhador
-                jogadores =[interaction.user,quem]
-                ganhador = choice(jogadores)
-                await interact.channel.send(f'{ganhador.mention} Ganhou!',delete_after=18)
-        async def revanche_desafiante(interact:discord.Interaction):
-            if interact.user.id != interaction.user.id:
-                await interact.response.send_message('Eii, isso não é para você!',ephemeral=True,delete_after=5)
-            else:
-                with open(f'midia/luta-{randint(1,7)}.gif', 'rb') as gif_arquivo:
-                    gif = discord.File(gif_arquivo)
-                await interact.response.send_message(f'{interaction.user.mention} VS <@{quem.id}>',file=gif,delete_after=18)
-                #Sorteia o Ganhador
-                jogadores =[interaction.user,quem]
-                ganhador = choice(jogadores)
-                await interact.channel.send(f'{ganhador.mention} Ganhou!',delete_after=18)
-    
-        await interaction.response.send_message(f'{interaction.user.mention} VS {quem.mention}',file=gif,delete_after=18)
-        view = discord.ui.View()
-        botao_revanche = discord.ui.Button(label='Revanche',style=discord.ButtonStyle.red)
-        view.add_item(botao_revanche)
-        jogadores =[interaction.user,quem]
-        ganhador = choice(jogadores)
-        if ganhador == interaction.user:
-            botao_revanche.callback = revanche_desafiado
-        else:
-            botao_revanche.callback = revanche_desafiante
-        await interaction.channel.send(f'{ganhador.mention} Ganhou!!',view=view,delete_after=18)
 
-    @app_commands.command(name='beijar', description='Beije algúem')
+        # Verifica quem ganhou
+        jogadores = [interaction.user,quem]
+        ganhador = choice(jogadores)
+
+        # Escolhe um GIF aleatório para o PVP
+        with open('utils/gifs.json', 'r') as f:
+            gifLinks = json.load(f)['luta']
+        gif = choice(gifLinks)
+
+        # Enviando o Embed do PVP
+        embed = discord.Embed(title=f'PVP: {interaction.user.mention} VS {quem.mention}', color=0xFF00FF)
+        embed.set_image(url=gif)
+        await interaction.response.send_message(embed=embed,delete_after=10)
+
+        # Função para o botão de revanche
+        async def revanche(interact:discord.Interaction):
+            # verifica quem clicou no botao
+            jogadores =[ interact.user,quem]
+            if interact.user.id != jogadores[0].id and interact.user.id != jogadores[1].id:
+                await interact.response.send_message('Eii, isso não é para você!',ephemeral=True,delete_after=5)
+            else:
+                # escolhe o GIF e monta o embed
+                gif = choice(list(gifLinks))
+                embed = discord.Embed(title=f'PVP: { interact.user.mention} VS {quem.mention}', color=0xFF00FF)
+                embed.set_image(url=gif)
+                await interact.response.send_message(embed=embed,delete_after=10)
+
+                #Sorteia o Ganhador
+                ganhador = choice(jogadores)
+                await interact.channel.send(f'{ganhador.mention} Ganhou!',delete_after=10)
+
+        # botao de revanche
+        view = discord.ui.View()
+        btn = discord.ui.Button(label='Revanche', style=discord.ButtonStyle.red)
+        view.add_item(btn)
+        btn.callback = revanche
+        # Envia o ganhador
+        await interaction.channel.send(f'{ganhador.mention} Ganhou!!',view=view,delete_after=10)
+
+    @app_commands.command(name='beijar', description='Beije alguém')
     @app_commands.describe(quem = 'Quem você quer beijar??')
     async def beijar(self, interaction: discord.Interaction, quem:discord.Member):
-        #Verificando se o bot ta on
-        sv = ServerConfig(self.bot,interaction.guild)
-        if interaction.guild.id in sv.servers_off():
-            await interaction.response.send_message('To Off',delete_after=20)
+        # Verifica o status do BOT
+        if not await verificaBot(self.bot, interaction, quem):
             return
-        #Verificando se o usuario deve ser ignorado
-        if interaction.user.id in sv.ignore_list():
-            await interaction.response.send_message('Você está na minha Ignore List, não posso te responder aqui',delete_after=10)
-            return
-        #Verificando se é um bot
-        if quem.bot == True:
-            await interaction.response.send_message('Isso é um Bot',delete_after=10)
-            return
-        # Pegando o arquivo de midia
-        with open(f'midia/beijo{randint(1,3)}.gif', 'rb') as gif_arquivo:
-            gif = discord.File(gif_arquivo)
-        async def retribuir_beijo(interact:discord.Interaction):
+
+        # Escolhe um GIF aleatório para o Beijo
+        with open('utils/gifs.json', 'r') as f:
+            gifLinks = json.load(f)['beijar']
+        gif = choice(gifLinks)
+
+        # Função para o botão de retribuir
+        async def retribuir(interact:discord.Interaction):
+            # verifica quem clicou no botao
             if interact.user.id != quem.id:
                 await interact.response.send_message('Eii, isso não é para você!',ephemeral=True,delete_after=5)
             else:
-                with open(f'midia/beijo{randint(1,3)}.gif', 'rb') as gif_arquivo:
-                    gif = discord.File(gif_arquivo)
-                await interact.response.send_message(f'<@{quem.id}> Beijou {interaction.user.mention} Devolta',file=gif,delete_after=18)
+                # escolhe o GIF e monta o embed
+                gif = choice(list(gifLinks))
+                embed = discord.Embed(title=f'{ interact.user.mention} Beijou {quem.mention}', color=0xFF00FF)
+                embed.set_image(url=gif)
+                await interact.response.send_message(embed=embed,delete_after=10)
+
+        # Embed do Beijo
+        embed = discord.Embed(title=f'{interaction.user.mention} Beijou {quem.mention}', color=0xFF00FF)
+        embed.set_image(url=gif)
+
+        # botao de retribuir
         view = discord.ui.View()
-        botao_revanche = discord.ui.Button(label='Retribuir',style=discord.ButtonStyle.red)
-        view.add_item(botao_revanche)
-        botao_revanche.callback = retribuir_beijo
-        # await interaction.channel.send(view=view,delete_after=18)
-        await interaction.response.send_message(f'{interaction.user.mention} Beijou {quem.mention}',file=gif,view=view,delete_after=18)
+        btn = discord.ui.Button(label='Retribuir', style=discord.ButtonStyle.red)
+        view.add_item(btn)
+        btn.callback = retribuir
+
+        # envia o embed com o botão
+        await interaction.response.send_message(embed=embed, view=view, delete_after=10)
+
+    @app_commands.command(name='gay', description='Veja o quanto um membro é Gay')
+    async def gay(self, interaction:discord.Interaction, quem:discord.Member):
+        # Verifica o status do BOT
+        if not await verificaBot(self.bot, interaction, quem):
+            return
+        
+        #Verificando se marcou o trevor e enviado o embed
+        p = randint(0,100)
+        if quem.id == int(os.getenv('DONO')):
+            p = 0
+        embed = discord.Embed(title=f'O {quem.global_name} é {p}% gay segundo meus cálculos! 🏳️‍🌈', color=0xFF00FF)
+        embed.add_field(name='',value=f'📌 use /gay para saber o quanto é o nível gay de uma pessoa! BY:KING', inline=False)
+        await interaction.response.send_message(embed=embed,delete_after=40)
+        return
 
     @app_commands.command(name='avatar', description='Pega o avatar de um membro')
     @app_commands.describe(quem = 'O Avatar de quem que você quer pegar?')
     async def avatar(self, interaction:discord.Interaction,quem:discord.Member):
-        #Verificando se o bot ta on
-        sv = ServerConfig(self.bot,interaction.guild)
-        if interaction.guild.id in sv.servers_off():
-            await interaction.response.send_message('To Off',delete_after=20)
-            return
-        #Verificando se o usuario deve ser ignorado
-        if interaction.user.id in sv.ignore_list():
-            await interaction.response.send_message('Você está na minha Ignore List, não posso te responder aqui',delete_after=10)
+        # Verifica o status do BOT
+        if not await verificaBot(self.bot, interaction, quem):
             return
 
         #Cria o embed e envia
@@ -234,32 +245,6 @@ class Commands(commands.Cog):
         except Exception as e:
             print(f"ERRO: {e}")
             await interaction.followup.send(f"💥 Ocorreu um erro ao processar o vídeo.")
-
-    @app_commands.command(name='gay', description='Veja o quanto um membro é Gay')
-    async def gay(self, interaction:discord.Interaction, quem:discord.Member):
-    
-        #Verificando se o bot ta on
-        sv = ServerConfig(self.bot,interaction.guild)
-        if interaction.guild.id in sv.servers_off():
-            await interaction.response.send_message('To Off',delete_after=20)
-            return
-        #Verificando se o usuario deve ser ignorado
-        if interaction.user.id in sv.ignore_list():
-            await interaction.response.send_message('Você está na minha Ignore List, não posso te responder aqui',delete_after=10)
-            return
-        #Verificando se é um bot
-        if quem.bot == True:
-            await interaction.response.send_message('Isso é um Bot',delete_after=10)
-            return
-        #Verificando se marcou o trevor e enviado o embed
-        p = randint(0,100)
-        if quem.id == int(os.getenv('DONO')):
-            p = 0
-        embed = discord.Embed(title=f'O {quem.global_name} é {p}% gay segundo meus cálculos! 🏳️‍🌈', color=0xFF00FF)
-        embed.add_field(name='',value=f'📌 use /gay para saber o quanto é o nível gay de uma pessoa! BY:KING', inline=False)
-        await interaction.response.send_message(embed=embed,delete_after=40)
-        return
-        
 
 async def setup(bot):
     await bot.add_cog(Commands(bot))
