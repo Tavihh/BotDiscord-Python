@@ -25,7 +25,7 @@ O **BotDiscord-Python** é um projeto de bot para Discord moderno, modular e alt
 
 1.  **Clone o repositório:**
     ```bash
-    git clone [https://github.com/Tavihh/BotDiscord-Python.git](https://github.com/Tavihh/BotDiscord-Python.git)
+    git clone https://github.com/Tavihh/BotDiscord-Python.git
     cd BotDiscord-Python
     ```
 
